@@ -27,6 +27,7 @@ Choose a supported coding agent from your terminal and control its sessions remo
 
 - `hapi` - Choose an agent interactively. Unavailable agents are shown with a reason and cannot be selected.
 - `hapi claude` - Start a Claude Code session (passes through Claude CLI flags).
+  Local interactive launches enable Claude Remote Control with `--rc`, including resumed sessions. Use Claude's connection link to open the session at claude.ai/code; an eligible Claude subscription login is required. HAPI remote sessions use the Agent SDK and do not enable this CLI feature.
 - `hapi codex` - Start Codex mode. See `src/codex/runCodex.ts`.
 - `hapi codex resume <native-thread-id>` - Resume a Codex conversation by its native thread ID. For a HAPI session ID, use `hapi resume <id>`.
 - `hapi codex-desktop setup [--restart]` - Opt in once on macOS to sync loaded ChatGPT Codex conversations with HAPI automatically. `hapi codex-desktop remove [--restart]` stops that sync without stopping the daemon.

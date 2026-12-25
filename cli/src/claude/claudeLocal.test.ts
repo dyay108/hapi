@@ -71,6 +71,7 @@ describe('claudeLocal model arguments', () => {
         })
 
         expect(getSpawnArgs()).toEqual([
+            '--rc',
             '--append-system-prompt', 'HAPI system prompt',
             '--model', 'claude-opus-4-1',
             '--settings', '/tmp/hooks.json',
@@ -111,6 +112,51 @@ describe('claudeLocal model arguments', () => {
         expect(args).not.toContain('--model=claude-haiku-4-5')
         expect(args).not.toContain('--model')
         expect(args).toContain('--verbose')
+    })
+})
+
+describe('claudeLocal Remote Control arguments', () => {
+    beforeEach(() => {
+        harness.spawn.mockClear()
+    })
+
+    it.each([null, 'existing-session'])('enables Remote Control for session %s', async (sessionId) => {
+        await claudeLocal({
+            abort: new AbortController().signal,
+            sessionId,
+            path: '/workspace',
+            hookSettingsPath: '/tmp/hooks.json'
+        })
+
+        expect(getSpawnArgs().filter((arg) => arg === '--rc')).toHaveLength(1)
+        if (sessionId) {
+            expect(getSpawnArgs()).toContain('--resume')
+            expect(getSpawnArgs()).toContain(sessionId)
+        }
+    })
+
+    it.each([
+        ['--rc'],
+        ['--remote-control'],
+        ['--rc', 'My project'],
+        ['--remote-control', 'My project'],
+        ['--rc=My project'],
+        ['--remote-control=My project']
+    ])('preserves explicit Remote Control arguments %s', async (...claudeArgs) => {
+        await claudeLocal({
+            abort: new AbortController().signal,
+            sessionId: null,
+            path: '/workspace',
+            hookSettingsPath: '/tmp/hooks.json',
+            claudeArgs
+        })
+
+        expect(getSpawnArgs()).toEqual([
+            '--append-system-prompt', 'HAPI system prompt',
+            ...claudeArgs,
+            '--settings', '/tmp/hooks.json',
+            '--add-dir', '/tmp/hapi-blobs'
+        ])
     })
 })
 

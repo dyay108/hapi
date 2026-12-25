@@ -69,6 +69,13 @@ export async function claudeLocal(opts: {
 
     // Build args for Claude CLI
     const args: string[] = [];
+    const hasRemoteControlArg = opts.claudeArgs?.some((arg) =>
+        arg === '--rc' || arg === '--remote-control'
+        || arg.startsWith('--rc=') || arg.startsWith('--remote-control=')
+    );
+    if (!hasRemoteControlArg) {
+        args.push('--rc');
+    }
 
     if (startFrom && !hasUserSessionControl) {
         // Resume existing session
